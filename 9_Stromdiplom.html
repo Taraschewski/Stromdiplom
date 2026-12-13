@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17253d">
+<title>Stromdiplom – Spannung, Stromstärke & Widerstand</title>
+<style>
+:root{
+ --navy:#17253d;--navy2:#233754;--ink:#1d2b42;--muted:#68788e;--paper:#f6f3eb;--white:#fffefa;
+ --line:#e4e0d6;--yellow:#ffd45e;--orange:#f39a53;--coral:#ef7967;--teal:#55b9ad;--blue:#6b9edb;
+ --green:#3d9b73;--red:#cf5d59;--shadow:0 18px 50px #192c4615;
+ --radius:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 ui-rounded,"Avenir Next",Avenir,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #6b9edb;outline-offset:3px}
+.app{min-height:100vh}
+.header{background:var(--navy);color:#fff;padding:18px max(20px,calc((100vw - 1200px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:.01em}
+.brand-mark{width:42px;height:42px;border-radius:13px;background:var(--yellow);display:grid;place-items:center;color:var(--navy);font-size:23px;box-shadow:inset 0 -4px #e8ad35}
+.header-right{display:flex;align-items:center;gap:12px;color:#cbd5e2;font-size:.88rem}
+.header-pill{border:1px solid #52617a;border-radius:999px;padding:7px 12px}
+.shell{max-width:1180px;margin:auto;padding:28px 22px 70px}
+.hero{background:var(--navy);color:#fff;border-radius:30px;padding:clamp(24px,4vw,48px);display:grid;grid-template-columns:1.05fr .95fr;gap:26px;align-items:center;overflow:hidden;position:relative;box-shadow:var(--shadow)}
+.hero:after{content:"";position:absolute;width:380px;height:380px;border:1px solid #ffffff12;border-radius:50%;right:-110px;top:-190px;box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff05}
+.kicker{font-size:.76rem;text-transform:uppercase;letter-spacing:.14em;font-weight:850;color:var(--teal)}
+.hero h1{font-size:clamp(2rem,4vw,3.55rem);line-height:1.02;letter-spacing:-.045em;margin:12px 0 16px}
+.hero p{color:#d2dbe6;max-width:520px;margin:0 0 22px;font-size:1.04rem}
+.hero-art{position:relative;z-index:1;min-width:0}
+.hero-art svg{width:100%;height:auto;display:block;filter:drop-shadow(0 16px 24px #0003)}
+.btn{border:0;border-radius:13px;padding:12px 18px;font-weight:850;transition:transform .16s,filter .16s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.03)}
+.btn:active{transform:translateY(0)}
+.btn-yellow{background:var(--yellow);color:var(--navy);box-shadow:0 4px 0 #d9a83b}
+.btn-dark{background:var(--navy);color:white}
+.btn-light{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn-teal{background:var(--teal);color:#103b3b}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.intro-points{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.intro-points span{background:#ffffff12;border:1px solid #ffffff20;border-radius:999px;padding:6px 11px;font-size:.78rem;color:#d9e3ed}
+.progress-wrap{display:none;margin:20px 0 22px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 16px}
+.progress-top{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:.83rem;font-weight:800}
+.progress-track{height:8px;background:#ece9e1;border-radius:99px;margin-top:9px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--yellow));border-radius:99px;transition:width .35s}
+.lesson{display:none}
+.lesson.active{display:block;animation:enter .35s ease both}
+@keyframes enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.lesson-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin:8px 0 20px}
+.lesson-head h2{font-size:clamp(1.55rem,3vw,2.2rem);line-height:1.1;letter-spacing:-.035em;margin:5px 0 7px}
+.lesson-head p{margin:0;color:var(--muted);max-width:680px}
+.step-tag{flex:none;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 13px;color:var(--muted);font-size:.78rem;font-weight:800}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(290px,.75fr);gap:18px;align-items:start}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:clamp(17px,2.4vw,25px)}
+.panel h3{margin:0 0 5px;font-size:1.08rem}
+.panel-sub{margin:0;color:var(--muted);font-size:.9rem}
+.circuit-panel{background:#fffefa}
+.scene-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.live-tag{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:6px 10px;background:#e7f5ee;color:#26714f;font-size:.76rem;font-weight:850}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#3d9b73;box-shadow:0 0 0 4px #3d9b7320}
+.live-tag.off{background:#f1eee8;color:#8a7760}.live-tag.off .live-dot{background:#a99b88;box-shadow:none}
+.circuit-stage{background:#f1f5f4;border-radius:18px;padding:8px;position:relative;overflow:hidden}
+.circuit-svg{width:100%;height:auto;display:block}
+.wire{stroke:#596b7c;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.wire.live{stroke:#d69b3f}
+.wire-hot{stroke:#ef9c43;stroke-width:4;stroke-dasharray:3 18;stroke-linecap:round;fill:none;animation:flow 1.1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-42}}
+.device-shadow{filter:drop-shadow(0 5px 2px #1a2c3b16)}
+.meter-face{fill:#fffefa;stroke:#354b61;stroke-width:4}.drop-meter{stroke-dasharray:5 3;cursor:copy}.drop-meter:hover{stroke:#55b9ad;stroke-width:6}
+.meter-needle{stroke:#e16f5f;stroke-width:4;stroke-linecap:round;transform-origin:255px 70px;transition:transform .35s}
+.lamp-glow{fill:#ffd65f;opacity:.15;transition:opacity .3s}
+.lamp-core{fill:#fff1b1;stroke:#a97736;stroke-width:4;transition:filter .3s,fill .3s}
+.lamp-filament{stroke:#bd7541;stroke-width:4;fill:none;stroke-linecap:round}
+.battery-cell{fill:#f4c65d;stroke:#9b6c27;stroke-width:2}
+.battery-cell.alt{fill:#dce7ed;stroke:#667d8c}
+.svg-label{font-size:15px;fill:#415469;font-weight:800}
+.svg-tiny{font-size:12px;fill:#64778a;font-weight:700}
+.diagram-caption{font-size:.75rem;color:#85909b;text-align:center;padding:7px 2px 0}
+.control-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px}
+.control-box{background:#f7f5ef;border:1px solid #ece8de;border-radius:15px;padding:13px}
+.control-label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.84rem;font-weight:850}
+.control-label output{color:#a76b21;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:#d99a37;margin:13px 0 4px}
+.control-help{font-size:.73rem;color:var(--muted)}
+.reading-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:13px}
+.reading{border-radius:14px;background:#eef3f2;padding:12px}
+.reading span{display:block;color:#697b83;font-size:.73rem;font-weight:750}
+.reading strong{font-size:1.45rem;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.reading small{font-size:.8rem;color:#74818b}
+.callout{border-radius:16px;padding:16px;margin-top:15px;background:#fff5d8;border:1px solid #f1dfaa}
+.callout strong{display:block;font-size:1.1rem}
+.callout p{margin:4px 0 0;color:#685936;font-size:.89rem}
+.side-stack{display:grid;gap:16px}
+.story-card{position:relative;overflow:hidden}
+.story-card:before{content:"";position:absolute;width:100px;height:100px;right:-34px;top:-40px;background:#f8e6b7;border-radius:50%;opacity:.55}
+.story-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#fff1c8;font-size:22px;margin-bottom:11px}
+.story-card p{color:#56667a;font-size:.92rem;margin:8px 0}
+.fact-list{padding:0;margin:12px 0 0;list-style:none;display:grid;gap:9px}
+.fact-list li{display:flex;gap:9px;font-size:.86rem;color:#4f6073}
+.table-wrap{overflow-x:auto;margin-top:14px;border:1px solid var(--line);border-radius:13px}.results-table{width:100%;border-collapse:collapse;font-size:.82rem;font-variant-numeric:tabular-nums}.results-table th,.results-table td{padding:9px 10px;text-align:left;border-bottom:1px solid #eeece5;white-space:nowrap}.results-table th{background:#f4f3ed;color:#6b7986;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em}.results-table tr:last-child td{border-bottom:0}.result-ok{color:#287a54;font-weight:900}.result-no{color:#bd5d54;font-weight:900}
+.extra-info{margin-top:13px;border-top:1px solid var(--line);padding-top:11px}.extra-info summary{font-weight:850;color:#416b72;cursor:pointer;font-size:.86rem}.extra-info p{margin:8px 0 0;color:#58687a;font-size:.86rem}
+.fact-list li:before{content:"✓";width:20px;height:20px;flex:none;border-radius:50%;background:#e2f2e9;color:#287a54;display:grid;place-items:center;font-size:.72rem;font-weight:900}
+.note{font-size:.78rem;color:#788594;margin:12px 0 0}
+.nav-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px}
+.nav-left{display:flex;gap:9px}
+.small-link{border:0;background:transparent;color:#617286;font-weight:800;padding:9px 5px}
+.small-link:hover{color:var(--navy)}
+.cells{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.cell-btn{width:70px;height:80px;line-height:1.15;border:2px solid #d6b45e;background:#fff2c8;border-radius:11px;display:grid;place-items:center;font-size:.8rem;font-weight:900;color:#73501e;position:relative;box-shadow:0 4px 0 #d9c58f}
+.cell-btn:before{content:"";position:absolute;top:-6px;width:13px;height:7px;border-radius:3px 3px 0 0;background:#9ba9ad}
+.cell-btn.used{background:#f1f3f1;border-color:#c6d0cc;box-shadow:0 4px 0 #d5dcd9;color:#87928d}
+.cell-btn .cell-plus{font-size:1.1rem}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.switch{border:0;width:58px;height:32px;border-radius:999px;background:#c9d0d2;padding:4px;transition:background .2s}
+.switch:after{content:"";display:block;width:24px;height:24px;border-radius:50%;background:white;box-shadow:0 2px 4px #0002;transition:transform .2s}
+.switch[aria-pressed=true]{background:var(--teal)}
+.switch[aria-pressed=true]:after{transform:translateX(26px)}
+.choice-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.choice{border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:12px 8px;font-weight:850;color:var(--ink)}
+.choice:hover{border-color:var(--blue);background:#f2f7ff}
+.choice.selected{border-color:var(--teal);background:#eaf7f3}
+.quiz-wrap{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px}
+.quiz-main{min-width:0}
+.round-top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}
+.round-dots{display:flex;gap:5px;flex-wrap:wrap}
+.round-dot{width:23px;height:7px;border-radius:9px;background:#e7e4dc}
+.round-dot.done{background:var(--teal)}.round-dot.miss{background:var(--coral)}
+.big-question{font-size:1.2rem;font-weight:900;line-height:1.3;margin:10px 0}
+.drag-meter{border:2px dashed #b6c7ca;border-radius:18px;background:#f2f7f5;min-height:160px;display:grid;place-items:center;text-align:center;padding:14px;margin:16px 0}
+.drag-meter .meter-illustration{font-size:2.6rem}
+.drop-target{font-weight:850;color:#4d6971}
+.value-options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.value-option{border:1.5px solid #dfe4e1;background:#fff;border-radius:14px;padding:15px 8px;text-align:center;font-weight:900;font-size:1.08rem;touch-action:manipulation}
+.value-option:hover{border-color:var(--teal);background:#f1faf6}
+.value-option:disabled{opacity:.5;cursor:default}
+.feedback{min-height:54px;padding:12px 14px;border-radius:13px;background:#f3f1eb;color:#58677a;font-size:.88rem;margin-top:14px}
+.feedback.good{background:#e7f5ec;color:#246b4a}.feedback.bad{background:#fff0ed;color:#9e4c42}
+.score-box{background:var(--navy);color:#fff;border-radius:18px;padding:19px}
+.score-box .num{font-size:2.5rem;font-weight:900;line-height:1}
+.score-box p{color:#c7d1dc;font-size:.82rem;margin:8px 0 0}
+.quiz-equation{background:#fff4d8;border-radius:14px;padding:13px;margin-top:12px}
+.quiz-equation strong{font-size:1.45rem}
+.quiz-equation p{margin:4px 0 0;font-size:.78rem;color:#6b5b39}
+.uri-layout{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:center}
+.uri-triangle{background:#f4f6f4;border-radius:18px;padding:18px}
+.uri-triangle svg{width:100%;height:auto;display:block}
+.uri-hit{cursor:pointer;transition:filter .15s}
+.uri-hit:hover{filter:brightness(1.08)}
+.uri-info{background:#fff5d8;border-radius:15px;padding:17px;margin-top:12px;min-height:110px}
+.uri-info strong{font-size:1.1rem}
+.uri-info p{margin:5px 0 0;color:#675a3d}
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.match-col{display:grid;gap:8px}
+.match-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:#81909b;font-weight:900}
+.match-item{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px;text-align:center;font-weight:850}
+.match-item.selected{border-color:var(--blue);background:#edf4ff}
+.match-item.matched{border-color:#9bd3b7;background:#eaf7ef;color:#327b58}
+.match-item.wrong{border-color:#e4a39a;background:#fff0ed}
+
+/* Component-building task */
+.build-board{background:#edf4f1;border:1px solid #dce8e2;border-radius:18px;padding:18px;overflow:hidden}
+.build-circuit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+.build-zone{background:#e3ece8;border:1px solid #d2e0da;border-radius:15px;padding:10px;min-width:0}
+.build-zone-title{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;font-weight:900;color:#647b72;margin:0 0 8px}
+.build-slot{width:100%;min-height:116px;border:2px dashed #9fb6b0;background:#f9fcfa;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 6px;position:relative;transition:.15s}
+.build-slot:before{content:attr(data-step);position:absolute;top:7px;left:9px;font-size:.67rem;color:#91a19b;font-weight:900}
+.build-slot .slot-icon{font-size:2rem;line-height:1.2}
+.build-slot .slot-title{font-size:.77rem;font-weight:900;color:#52666a;margin-top:5px}
+.build-slot .slot-hint{font-size:.68rem;color:#82918e;margin-top:3px}
+.build-slot.over{border-color:var(--teal);background:#e5f7f1;transform:translateY(-2px)}
+.build-slot.filled{border-style:solid;border-color:#76b99a;background:#e8f6ed}
+.build-slot.filled .slot-title{color:#26734f}
+.build-slot.wrong{border-color:var(--coral);background:#fff0ed;animation:shake .25s}
+.build-branch-zone{grid-column:1 / 3}
+.build-branches{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.build-measure-zone{grid-column:3;grid-row:2}
+.build-circuit-note{font-size:.75rem;color:#71827b;margin:8px 2px 0;line-height:1.35}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.component-bank{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.component-card{border:1.5px solid #d9e1dd;background:#fff;border-radius:14px;padding:12px 8px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;min-height:94px;font-weight:850;color:#31475a;cursor:grab;touch-action:manipulation;user-select:none;transition:.15s}
+.component-card:hover{border-color:#85bdb1;transform:translateY(-2px);box-shadow:0 6px 15px #1d443015}
+.component-card:active{cursor:grabbing}
+.component-card.selected{border:2px solid var(--blue);background:#edf4ff;box-shadow:0 0 0 3px #6b9edb20}
+.component-card.used{opacity:.35;cursor:default;filter:grayscale(.7);transform:none}
+.component-card .component-icon{font-size:1.9rem;line-height:1.1}
+.component-card small{font-size:.69rem;color:#7a8994;font-weight:650}
+.build-instruction{display:flex;align-items:center;gap:10px;background:#fff5d8;border:1px solid #f1dfaa;border-radius:14px;padding:12px 14px;color:#685936;font-size:.87rem;margin-bottom:14px}
+.build-instruction b{font-size:1.2rem}
+.build-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.build-slot .placed-icon{font-size:2rem}
+@media(max-width:620px){
+ .build-board{padding:10px}
+ .build-circuit{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .build-branch-zone{grid-column:1 / -1}
+ .build-measure-zone{grid-column:1 / -1;grid-row:auto}
+ .build-slot{min-height:106px}
+ .component-bank{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+.certificate{background:#fffdf6;border:9px double #d6b35c;border-radius:8px;padding:clamp(18px,4vw,40px);text-align:center;position:relative;overflow:hidden}
+.certificate:before,.certificate:after{content:"✦";position:absolute;color:#e3c66e;font-size:50px;opacity:.5}
+.certificate:before{top:12px;left:16px}.certificate:after{bottom:12px;right:16px}
+.cert-kicker{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:#9b7a32;font-weight:900}
+.certificate h2{font-family:Georgia,serif;font-size:clamp(2rem,5vw,3.4rem);color:#273b54;margin:8px 0}
+.cert-name{font-family:Georgia,serif;font-size:1.8rem;border-bottom:1px solid #cbb36e;display:inline-block;min-width:230px;padding:6px 20px;margin:12px 0}
+.certificate p{color:#5d6875}
+.cert-seal{width:72px;height:72px;border-radius:50%;background:#f4d36c;color:#695019;display:grid;place-items:center;font-size:2rem;margin:15px auto;box-shadow:0 0 0 6px #f7e9bc}
+.footer{text-align:center;color:#8b948e;font-size:.78rem;margin-top:28px}
+.hidden{display:none!important}
+@media(max-width:850px){.hero{grid-template-columns:1fr .8fr}.grid{grid-template-columns:1fr}.side-stack{grid-template-columns:repeat(2,minmax(0,1fr))}.side-stack .wide{grid-column:1/-1}.quiz-wrap{grid-template-columns:1fr 250px}.uri-layout{grid-template-columns:270px 1fr}}
+@media(max-width:620px){.header{padding:13px 16px}.header-right{display:none}.shell{padding:16px 13px 48px}.hero{grid-template-columns:1fr;padding:25px 22px;border-radius:23px}.hero-art{max-width:420px;margin:auto}.lesson-head{display:block}.step-tag{display:inline-block;margin-top:10px}.control-row{grid-template-columns:1fr}.reading{padding:9px}.reading strong{font-size:1.15rem}.side-stack{grid-template-columns:1fr}.side-stack .wide{grid-column:auto}.quiz-wrap{grid-template-columns:1fr}.score-box{display:flex;align-items:center;gap:14px}.score-box p{margin:0}.uri-layout{grid-template-columns:1fr}.uri-triangle{max-width:360px;margin:auto;width:100%}.choice-row{gap:7px}.choice{padding:10px 5px}.nav-row{align-items:stretch}.nav-row .btn{flex:1}.match-grid{gap:9px}.match-item{padding:10px 5px;font-size:.86rem}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media print{body{background:#fff}.header,.shell>.hero,.progress-wrap,.nav-row,.footer,.no-print{display:none!important}.shell{padding:0}.lesson{display:none!important}#certificateLesson{display:block!important}.certificate{border:8px double #c6a54d;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="header">
+ <div class="brand"><div class="brand-mark">⚡</div><span>STROMDIPLOM</span></div>
+ <div class="header-right"><span>Physik entdecken</span><span class="header-pill">Lernspiel · Elektrizitätslehre</span></div>
+</header>
+<main class="shell">
+<section class="hero" id="welcome">
+ <div>
+  <div class="kicker">Dein Physik-Abenteuer</div>
+  <h1>Was steckt hinter<br>dem elektrischen Strom?</h1>
+  <p>Baue einen Stromkreis, bring die Lampe zum Leuchten und finde heraus, wie Spannung, Stromstärke und Widerstand zusammenhängen.</p>
+  <button class="btn btn-yellow" id="startBtn">Abenteuer starten <span>→</span></button>
+  <div class="intro-points"><span>⚡ Interaktiv entdecken</span><span>🔧 Stromkreis bauen</span><span>🏅 Stromdiplom verdienen</span></div>
+ </div>
+ <div class="hero-art">
+  <svg viewBox="0 0 470 300" role="img" aria-label="Illustration eines Stromkreises mit Batterie und leuchtender Glühlampe">
+   <path d="M56 202V88H168M224 88H350V202H56" fill="none" stroke="#f8c75b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+   <path d="M56 147V202" stroke="#f8c75b" stroke-width="8"/>
+   <rect x="31" y="146" width="50" height="72" rx="8" fill="#e5edf0" stroke="#8295a6" stroke-width="3"/><path d="M44 145v-8h24v8" fill="#f3c65e"/><path d="M42 169h28M42 183h28" stroke="#718493" stroke-width="4"/>
+   <circle cx="196" cy="88" r="29" fill="#f8f2d9" stroke="#e8a94a" stroke-width="5"/><text x="196" y="98" text-anchor="middle" fill="#a96b2c" font-size="26" font-weight="900">A</text>
+   <path d="M350 88V135" stroke="#f8c75b" stroke-width="8"/>
+   <circle cx="350" cy="177" r="40" fill="#ffd45e" opacity=".16"/><circle cx="350" cy="177" r="27" fill="#fff1b1" stroke="#e8a94a" stroke-width="5"/><path d="M338 177q12 -23 24 0q-12 22 -24 0" fill="none" stroke="#b9763e" stroke-width="4"/><path d="M340 205h20v11h-20z" fill="#b9c7c9"/>
+   <path d="M115 53l-9 -18m34 15 0 -22m30 30 12 -17" stroke="#ffd45e" stroke-width="5" stroke-linecap="round"/>
+   <circle cx="268" cy="230" r="5" fill="#55b9ad"/><circle cx="286" cy="250" r="3" fill="#f39a53"/><circle cx="306" cy="229" r="4" fill="#6b9edb"/>
+   <text x="195" y="275" text-anchor="middle" fill="#dbe4ed" font-size="14" font-weight="700">Ein Stromkreis – viele Fragen!</text>
+  </svg>
+ </div>
+</section>
+<div class="progress-wrap" id="progressWrap">
+ <div class="progress-top"><span id="progressName">Dein Lernweg</span><span id="progressStep">1 / 8</span></div>
+ <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+
+<!-- STEP 0: circuit assembly -->
+<section class="lesson" id="step0">
+ <div class="lesson-head"><div><div class="kicker">Erst ausprobieren</div><h2>Bring die Lampe zum Leuchten!</h2><p>Ein Stromkreis braucht eine Spannungsquelle und einen geschlossenen Weg. Setze die Zellen ein und schließe den Schalter.</p></div><span class="step-tag">Entdeckung 1 · Stromkreis</span></div>
+ <div class="grid">
+  <div class="panel circuit-panel">
+   <div class="scene-top"><div><h3>Dein Stromkreis</h3><p class="panel-sub">Klicke die Bauteile an, um sie zu verändern.</p></div><span class="live-tag off" id="circuitBadge"><i class="live-dot"></i><span>Unterbrochen</span></span></div>
+   <div class="circuit-stage">
+    <svg class="circuit-svg" viewBox="0 0 720 340" role="img" aria-label="Stromkreis mit Batterie, Schalter und Glühlampe">
+     <path id="circuitWire" class="wire" fill="none" stroke="#596b7c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M104 151V65H245M300 65H570V145M570 231V280H104V244"/>
+     <path id="flowDots" class="wire-hot hidden" style="display:none" fill="none" stroke="#ef9c43" stroke-width="4" stroke-dasharray="3 18" stroke-linecap="round" d="M104 151V65H245M300 65H570V145M570 231V280H104V244"/>
+     <g id="batteryGraphic" class="device-shadow">
+      <rect x="64" y="151" width="80" height="93" rx="10" fill="#dce7ed" stroke="#657e90" stroke-width="3"/>
+      <rect x="83" y="141" width="42" height="12" rx="3" fill="#f3c65e" stroke="#9c762d" stroke-width="2"/>
+      <g id="cellBars"><rect id="assemblyCell1" class="battery-cell" fill="#f4c65d" stroke="#9b6c27" stroke-width="2" x="75" y="166" width="58" height="16" rx="4"/><rect id="assemblyCell2" class="battery-cell alt" fill="#dce7ed" stroke="#667d8c" stroke-width="2" x="75" y="189" width="58" height="16" rx="4"/><rect id="assemblyCell3" class="battery-cell" fill="#f4c65d" stroke="#9b6c27" stroke-width="2" x="75" y="212" width="58" height="16" rx="4"/></g>
+      <text x="104" y="263" text-anchor="middle" class="svg-label">Batterie</text>
+     </g>
+     <g id="switchGraphic" class="device-shadow">
+      <circle cx="245" cy="65" r="8" fill="#fff" stroke="#52687a" stroke-width="4"/><circle cx="300" cy="65" r="8" fill="#fff" stroke="#52687a" stroke-width="4"/>
+      <path id="switchBlade" d="M245 65L280 37" stroke="#d79c42" stroke-width="7" stroke-linecap="round"/>
+      <text x="273" y="36" text-anchor="middle" class="svg-label">Schalter</text>
+     </g>
+     <g id="lampGraphic" class="device-shadow">
+      <circle id="lampGlow" class="lamp-glow" fill="#ffd65f" cx="570" cy="180" r="64"/>
+      <circle id="lampBulb" class="lamp-core" fill="#fff1b1" stroke="#a97736" stroke-width="4" cx="570" cy="180" r="31"/>
+      <path class="lamp-filament" fill="none" stroke="#bd7541" stroke-width="4" stroke-linecap="round" d="M556 180q14 -24 28 0q-14 24 -28 0"/>
+      <path d="M558 210h24v12h-24z" fill="#aab9bd" stroke="#617681" stroke-width="3"/>
+      <path d="M559 223h22v8h-22z" fill="#657e90"/>
+      <text x="570" y="265" text-anchor="middle" class="svg-label">Glühlampe</text>
+     </g>
+     <text x="104" y="305" text-anchor="middle" class="svg-tiny" id="voltageText">0,0 V</text>
+     <text x="360" y="315" text-anchor="middle" class="svg-tiny">Leitungen verbinden alle Bauteile zu einem geschlossenen Weg.</text>
+    </svg>
+   </div>
+   <div class="control-row">
+    <div class="control-box"><div class="control-label"><span>Spannungsquelle</span><output id="cellOutput">0 Zellen</output></div><div class="cells"><button class="cell-btn" id="addCell" aria-label="Eine 1,5-Volt-Zelle einsetzen">+<br><span class="cell-plus">1,5 V</span></button><button class="cell-btn used" id="removeCell" aria-label="Eine Zelle entfernen">−<br><span class="cell-plus">Zelle</span></button></div><div class="control-help">Jede Zelle liefert 1,5 V.</div></div>
+    <div class="control-box"><div class="control-label"><span>Schalter</span><output id="switchText">offen</output></div><div class="toggle-row"><span class="control-help">Stromkreis schließen</span><button class="switch" id="switchBtn" aria-label="Schalter schließen" aria-pressed="false"></button></div><div class="control-help">Ein geschlossener Stromkreis ermöglicht Stromfluss.</div></div>
+   </div>
+  </div>
+  <div class="side-stack">
+   <div class="panel story-card"><div class="story-icon">🔋</div><h3>Was gehört dazu?</h3><p>Eine Spannungsquelle treibt elektrische Ladungen an. Leitungen verbinden die Bauteile. Der Schalter kann den Stromkreis öffnen oder schließen.</p><ul class="fact-list"><li>Ohne geschlossenen Stromkreis fließt kein dauerhafter Strom.</li><li>Die Lampe leuchtet nur, wenn der Stromkreis geschlossen ist.</li></ul></div>
+   <div class="panel"><h3>Deine Beobachtung</h3><p class="panel-sub" id="assemblyFeedback" aria-live="polite">Setze mindestens eine Zelle ein und schließe den Schalter.</p><div class="callout"><strong id="assemblyValue">0,0 V</strong><p>Spannung deiner Batterie</p></div><p class="note">In diesem Modell ist die Glühlampe ein vereinfachter Verbraucher. Ihre Helligkeit wird später mit dem Stromfluss verknüpft.</p></div>
+  </div>
+ </div>
+ <div class="nav-row"><div class="nav-left"><button class="small-link" data-back="welcome">← Startseite</button></div><button class="btn btn-dark" id="toVoltage" disabled>Weiter zur Spannung →</button></div>
+</section>
+
+<!-- STEP 1 voltage -->
+<section class="lesson" id="step1">
+ <div class="lesson-head"><div><div class="kicker">I · Die elektrische Spannung</div><h2>Wie stark werden Ladungen angetrieben?</h2><p>Die Spannung gibt an, wie viel Energie pro Ladungsmenge übertragen werden kann. Sie wird in Volt (V) angegeben.</p></div><span class="step-tag">Entdeckung 2 · Spannung</span></div>
+ <div class="grid">
+  <div class="panel circuit-panel">
+   <div class="scene-top"><div><h3>Spannung zusammensetzen</h3><p class="panel-sub">Setze die drei Monozellen nacheinander in Reihe ein.</p></div><span class="live-tag" id="voltBadge"><i class="live-dot"></i><span>Spannung messen</span></span></div>
+   <div class="circuit-stage">
+    <svg class="circuit-svg" viewBox="0 0 720 300" role="img" aria-label="Drei in Reihe geschaltete Batteriezellen, Voltmeter und Glühlampe">
+     <path class="wire" fill="none" stroke="#596b7c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M100 150H190M266 150H610V165M610 221V235H100V150"/>
+     <g id="voltageCells">
+      <rect id="seriesCell1" class="battery-cell" fill="#f4c65d" stroke="#9b6c27" stroke-width="2" x="190" y="119" width="20" height="62" rx="4"/><rect id="seriesCell2" class="battery-cell alt" fill="#dce7ed" stroke="#667d8c" stroke-width="2" x="218" y="119" width="20" height="62" rx="4"/>
+      <rect id="seriesCell3" class="battery-cell" fill="#f4c65d" stroke="#9b6c27" stroke-width="2" x="246" y="119" width="20" height="62" rx="4"/>
+     </g>
+     <path d="M190 150h-18m94 0h-18" stroke="#9b6c27" stroke-width="3"/>
+     <path d="M190 150V80H201M255 80H266V150" stroke="#6b9edb" stroke-width="4" fill="none"/>
+     <circle cx="228" cy="80" r="27" class="meter-face" fill="#fffefa" stroke="#354b61" stroke-width="4"/><text x="228" y="87" text-anchor="middle" class="svg-label">V</text>
+     <g><circle cx="610" cy="193" r="28" id="voltLamp" class="lamp-core" fill="#fff1b1" stroke="#a97736" stroke-width="4"/><path d="M598 193q12 -20 24 0q-12 20 -24 0" class="lamp-filament" fill="none" stroke="#bd7541" stroke-width="4" stroke-linecap="round"/></g>
+     <text x="228" y="258" text-anchor="middle" class="svg-label">Zellen in Reihe</text>
+     <text x="228" y="38" text-anchor="middle" class="svg-tiny">Voltmeter</text>
+     <text x="610" y="245" text-anchor="middle" class="svg-label">Glühlampe</text>
+     <text id="voltSceneValue" x="228" y="280" text-anchor="middle" class="svg-label">0,0 V</text>
+    </svg>
+   </div>
+   <div class="control-row">
+    <div class="control-box"><div class="control-label"><span>Monozellen</span><output id="seriesCount">0 / 3</output></div><div class="cells"><button class="cell-btn" id="seriesAdd">+<br><span class="cell-plus">1,5 V</span></button><button class="cell-btn used" id="seriesRemove">−<br><span class="cell-plus">Zelle</span></button></div><div class="control-help">Klicke auf +, um eine Zelle hinzuzufügen.</div></div>
+    <div class="control-box"><div class="control-label"><span>Gesamtspannung</span><output id="seriesVoltage">0,0 V</output></div><div class="reading" style="margin-top:12px"><span>Voltmeter</span><strong id="voltMeter">0,0</strong> <small>V</small></div><div class="control-help">Bei Reihenschaltung addieren sich die Spannungen gleich gepolter Zellen.</div></div>
+   </div>
+   <div class="callout"><strong id="voltEquation">U<sub>ges</sub> = 0 V</strong><p id="voltExplanation">Füge Zellen hinzu und beobachte, wie die Spannung wächst.</p></div>
+  </div>
+  <div class="side-stack">
+   <div class="panel story-card"><div class="story-icon">⚡</div><h3>Was bedeutet Spannung?</h3><p>Eine Spannungsquelle kann elektrische Ladungen mit Energie versorgen. In einer Batterie sorgen chemische Vorgänge für eine Ladungstrennung zwischen den Polen.</p><ul class="fact-list"><li>Formelzeichen: U</li><li>Einheit: Volt (V)</li><li>Messgerät: Voltmeter</li></ul></div>
+   <div class="panel"><h3>So misst du Spannung</h3><p class="panel-sub">Ein Voltmeter wird parallel zu dem Bauteil angeschlossen, dessen Spannung gemessen werden soll – also an dessen beiden Anschlüssen.</p><p class="note">Die drei Zellen liefern zusammen 4,5 V, wenn sie gleich gepolt in Reihe geschaltet sind.</p><details class="extra-info"><summary>Zusatz-Info: Wie entsteht elektrische Spannung?</summary><p>In einer Batterie sorgen chemische Reaktionen für eine Trennung elektrischer Ladungen. Dadurch entsteht zwischen den Polen eine elektrische Spannung. Bei einem Zink-Kohle-Element beträgt sie etwa 1,5 V. Die Batterie kann dadurch Energie auf Ladungen übertragen.</p></details></div>
+  </div>
+ </div>
+ <div class="nav-row"><button class="btn btn-light" data-prev="0">← Zurück</button><button class="btn btn-dark" id="toCurrent" disabled>Weiter zur Stromstärke →</button></div>
+</section>
+
+<!-- STEP 2 current -->
+<section class="lesson" id="step2">
+ <div class="lesson-head"><div><div class="kicker">II · Die elektrische Stromstärke</div><h2>Wie viel Ladung fließt pro Sekunde?</h2><p>Die Stromstärke beschreibt, wie viel elektrische Ladung pro Zeit durch einen Leiterquerschnitt fließt. Sie wird in Ampere (A) gemessen.</p></div><span class="step-tag">Entdeckung 3 · Stromstärke</span></div>
+ <div class="grid">
+  <div class="panel circuit-panel">
+   <div class="scene-top"><div><h3>Stromstärke messen</h3><p class="panel-sub">Verändere die Spannung und beobachte das Amperemeter.</p></div><span class="live-tag"><i class="live-dot"></i><span>Stromkreis geschlossen</span></span></div>
+   <div class="circuit-stage">
+    <svg class="circuit-svg" viewBox="0 0 720 320" role="img" aria-label="Schaltbild mit Batterie, Amperemeter in Reihe, Glühlampe und Voltmeter parallel">
+     <path class="wire" fill="none" stroke="#596b7c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M95 154V70H220M290 70H480V170H490M530 170H540V70H625V245H95V239"/>
+     <path class="wire-hot" fill="none" stroke="#ef9c43" stroke-width="4" stroke-dasharray="3 18" stroke-linecap="round" d="M95 154V70H220M290 70H480V170H490M530 170H540V70H625V245H95V239"/>
+     <g><rect x="65" y="154" width="60" height="85" rx="8" fill="#dce7ed" stroke="#657e90" stroke-width="3"/><path d="M80 177h30m-30 20h30m-30 20h30" stroke="#9c762d" stroke-width="4"/></g>
+     <circle cx="255" cy="70" r="34" class="meter-face" fill="#fffefa" stroke="#354b61" stroke-width="4"/><text x="255" y="79" text-anchor="middle" class="svg-label">A</text>
+     <path d="M255 70L255 52" id="ampNeedle" class="meter-needle" fill="none" stroke="#e16f5f" stroke-width="4" stroke-linecap="round"/>
+     <circle cx="510" cy="170" r="32" id="currentLamp" class="lamp-core" fill="#fff1b1" stroke="#a97736" stroke-width="4"/><path d="M495 170q15 -24 30 0q-15 24 -30 0" class="lamp-filament" fill="none" stroke="#bd7541" stroke-width="4" stroke-linecap="round"/>
+     <path d="M480 170V115H486M534 115H540V170" fill="none" stroke="#6b9edb" stroke-width="4"/>
+     <circle cx="510" cy="115" r="24" class="meter-face" fill="#fffefa" stroke="#354b61" stroke-width="4"/><text x="510" y="122" text-anchor="middle" class="svg-label">V</text>
+     <text x="255" y="25" text-anchor="middle" class="svg-tiny">Amperemeter · in Reihe</text>
+     <text x="510" y="224" text-anchor="middle" class="svg-label">Glühlampe</text>
+     <text x="95" y="275" text-anchor="middle" class="svg-tiny" id="currentBattery">1,5 V</text>
+     <text x="360" y="300" text-anchor="middle" class="svg-tiny">Technische Stromrichtung: vom Pluspol zum Minuspol (außerhalb der Quelle).</text>
+    </svg>
+   </div>
+   <div class="control-row">
+    <div class="control-box"><div class="control-label"><span>Spannung U</span><output id="currentUOut">1,5 V</output></div><input id="currentU" type="range" min="1.5" max="6" step="1.5" value="1.5"><div class="control-help">1,5 · 3,0 · 4,5 · 6,0 Volt</div></div>
+    <div class="control-box"><div class="control-label"><span>Widerstand R</span><output>1,5 Ω</output></div><div class="reading" style="margin-top:12px"><span>Glühlampe (Modell)</span><strong>1,5</strong> <small>Ω</small></div><div class="control-help">Der Widerstand bleibt für diesen Versuch konstant.</div></div>
+   </div>
+   <div class="reading-row">
+    <div class="reading"><span>Spannung U</span><strong id="currentURead">1,5</strong> <small>V</small></div>
+    <div class="reading"><span>Stromstärke I</span><strong id="currentIRead">1,00</strong> <small>A</small></div>
+    <div class="reading"><span>Widerstand R</span><strong>1,5</strong> <small>Ω</small></div>
+   </div>
+   <div class="callout"><strong id="currentRelation">Doppelte Spannung → doppelte Stromstärke</strong><p id="currentExplanation">Bei 1,5 V fließt im Modell eine Stromstärke von 1,0 A.</p></div>
+  </div>
+  <div class="side-stack">
+   <div class="panel story-card"><div class="story-icon">〰️</div><h3>Was misst das Amperemeter?</h3><p>Das Amperemeter misst die Stromstärke I. Es wird in Reihe geschaltet, damit der gesamte zu messende Strom durch das Messgerät fließt.</p><ul class="fact-list"><li>Formelzeichen: I</li><li>Einheit: Ampere (A)</li><li>Messgerät: Amperemeter</li></ul></div>
+   <div class="panel"><h3>Merke</h3><p class="panel-sub">Bei konstantem Widerstand führt eine doppelt so große Spannung zu einer doppelt so großen Stromstärke.</p><p class="note">Die technische Stromrichtung verläuft außerhalb der Quelle vom Plus- zum Minuspol. In metallischen Leitern bewegen sich Elektronen entgegengesetzt.</p><details class="extra-info"><summary>Zusatz-Info: In welche Richtung fließt der Strom?</summary><p>Die technische Stromrichtung ist historisch festgelegt: außerhalb der Spannungsquelle vom Pluspol zum Minuspol. In metallischen Leitern sind Elektronen die beweglichen Ladungsträger. Sie bewegen sich vom Minuspol zum Pluspol – also entgegen der technischen Stromrichtung.</p></details></div>
+  </div>
+ </div>
+ <div class="nav-row"><button class="btn btn-light" data-prev="1">← Zurück</button><button class="btn btn-dark" id="toResistance">Weiter zum Widerstand →</button></div>
+</section>
+
+<!-- STEP 3 resistance -->
+<section class="lesson" id="step3">
+ <div class="lesson-head"><div><div class="kicker">III · Der elektrische Widerstand</div><h2>Was bremst den Stromfluss?</h2><p>Ein elektrischer Widerstand beschreibt, wie stark ein Bauteil den Strom bei gegebener Spannung begrenzt. Das Formelzeichen ist R, die Einheit Ohm (Ω).</p></div><span class="step-tag">Entdeckung 4 · Widerstand</span></div>
+ <div class="grid">
+  <div class="panel circuit-panel">
+   <div class="scene-top"><div><h3>Zwei Lampen in Reihe</h3><p class="panel-sub">Schalte eine zweite gleiche Lampe hinzu und beobachte die Messgeräte.</p></div><span class="live-tag"><i class="live-dot"></i><span>Stromkreis geschlossen</span></span></div>
+   <div class="circuit-stage">
+    <svg class="circuit-svg" viewBox="0 0 720 320" role="img" aria-label="Reihenschaltung mit einer oder zwei Glühlampen und Amperemeter">
+     <path class="wire" fill="none" stroke="#596b7c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M90 145V65H205M275 65H365M435 65H520M590 65H635V240H90V231"/>
+     <path class="wire-hot" fill="none" stroke="#ef9c43" stroke-width="4" stroke-dasharray="3 18" stroke-linecap="round" d="M90 145V65H205M275 65H365M435 65H520M590 65H635V240H90V231"/>
+     <rect x="62" y="145" width="56" height="86" rx="8" fill="#dce7ed" stroke="#657e90" stroke-width="3"/>
+     <circle cx="240" cy="65" r="33" class="meter-face" fill="#fffefa" stroke="#354b61" stroke-width="4"/><text x="240" y="74" text-anchor="middle" class="svg-label">A</text>
+     <g id="resLampOne"><circle id="resLampOneBulb" cx="400" cy="65" r="29" class="lamp-core" fill="#fff1b1" stroke="#a97736" stroke-width="4"/><path d="M386 65q14 -23 28 0q-14 23 -28 0" class="lamp-filament" fill="none" stroke="#bd7541" stroke-width="4" stroke-linecap="round"/></g>
+     <g id="resLampTwo" class="hidden"><circle id="resLampTwoBulb" cx="555" cy="65" r="29" class="lamp-core" fill="#fff1b1" stroke="#a97736" stroke-width="4"/><path d="M541 65q14 -23 28 0q-14 23 -28 0" class="lamp-filament" fill="none" stroke="#bd7541" stroke-width="4" stroke-linecap="round"/></g>
+     <text x="240" y="22" text-anchor="middle" class="svg-tiny">Amperemeter</text><text x="400" y="122" text-anchor="middle" class="svg-label">Lampe 1</text><text id="lampTwoLabel" x="555" y="122" text-anchor="middle" class="svg-label hidden">Lampe 2</text>
+     <text x="90" y="270" text-anchor="middle" class="svg-tiny">4,5 V</text>
+     <text x="360" y="300" text-anchor="middle" class="svg-tiny">Gleiche Lampen werden in Reihe geschaltet.</text>
+    </svg>
+   </div>
+   <div class="control-row">
+    <div class="control-box"><div class="control-label"><span>Weitere Lampe</span><output id="lampCount">1 Lampe</output></div><div class="toggle-row"><span class="control-help">Zweite Lampe einbauen</span><button class="switch" id="secondLampBtn" aria-label="Zweite Lampe einbauen" aria-pressed="false"></button></div><div class="control-help">Jede Lampe hat im vereinfachten Modell 1,5 Ω.</div></div>
+    <div class="control-box"><div class="control-label"><span>Spannung</span><output>4,5 V</output></div><div class="reading" style="margin-top:12px"><span>Bleibt konstant</span><strong>4,5</strong> <small>V</small></div><div class="control-help">Nur der Gesamtwiderstand ändert sich.</div></div>
+   </div>
+   <div class="reading-row"><div class="reading"><span>Gesamtspannung</span><strong>4,5</strong> <small>V</small></div><div class="reading"><span>Stromstärke</span><strong id="resCurrent">3,00</strong> <small>A</small></div><div class="reading"><span>Gesamtwiderstand</span><strong id="resTotal">1,5</strong> <small>Ω</small></div></div>
+   <div class="callout"><strong id="resRelation">R = 1,5 Ω · I = 3,0 A</strong><p id="resExplanation">Eine Lampe hat im Modell einen Widerstand von 1,5 Ω.</p></div>
+  </div>
+  <div class="side-stack">
+   <div class="panel story-card"><div class="story-icon">🧱</div><h3>Widerstand im Leiter</h3><p>Der Widerstand hängt unter anderem vom Material, von der Länge, vom Querschnitt und von der Temperatur eines Leiters ab.</p><ul class="fact-list"><li>Formelzeichen: R</li><li>Einheit: Ohm (Ω)</li><li>In einer Reihenschaltung addieren sich die Widerstände.</li></ul></div>
+   <div class="panel"><h3>Was passiert beim Verdoppeln?</h3><p class="panel-sub">Bei gleichbleibender Spannung halbiert sich die Stromstärke, wenn sich der Gesamtwiderstand verdoppelt.</p><p class="note">Eine echte Glühlampe ist wegen der Erwärmung ihres Glühdrahts nicht streng ohmsch. Hier wird sie – wie im historischen Lernspiel – als Widerstand mit konstantem Wert modelliert.</p><details class="extra-info"><summary>Zusatz-Info: Was ist ein Widerstand?</summary><p>Der Widerstand eines Drahtes hängt vom Material, von seiner Länge, seinem Querschnitt und seiner Temperatur ab. Ein längerer Draht hat bei gleichem Material und Querschnitt einen größeren Widerstand. Ein größerer Querschnitt verringert den Widerstand. Bei Metallen steigt der Widerstand normalerweise mit der Temperatur.</p></details></div>
+  </div>
+ </div>
+ <div class="nav-row"><button class="btn btn-light" data-prev="2">← Zurück</button><button class="btn btn-dark" id="toQuiz1">Zum Stromdiplom – Aufgabe 1 →</button></div>
+</section>
+
+<!-- QUIZ 1 -->
+<section class="lesson" id="step4">
+ <div class="lesson-head"><div><div class="kicker">Stromdiplom · Aufgabe 1</div><h2>Wie hoch ist die Stromstärke?</h2><p>In jeder Runde wird der Stromkreis neu zusammengestellt. Berechne die Stromstärke und wähle den passenden Messwert am Amperemeter.</p></div><span class="step-tag">8 Runden</span></div>
+ <div class="quiz-wrap">
+  <div class="panel quiz-main">
+   <div class="round-top"><div><strong id="q1Round">Runde 1 von 8</strong><div class="round-dots" id="q1Dots"></div></div><span class="step-tag" id="q1Progress">0 / 8 gelöst</span></div>
+   <div class="circuit-stage" style="padding:18px">
+    <svg class="circuit-svg" viewBox="0 0 660 200" role="img" aria-label="Aufgabenstromkreis mit Spannungsquelle, Widerstand und Amperemeter">
+     <path class="wire" fill="none" stroke="#596b7c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M70 90V45H210M280 45H455M525 45H590V165H70V155"/>
+     <rect x="42" y="90" width="56" height="65" rx="7" fill="#dce7ed" stroke="#657e90" stroke-width="3"/>
+     <circle id="q1MeterDrop" cx="245" cy="45" r="34" class="meter-face" fill="#fffefa" stroke="#354b61" stroke-width="4"/><text x="245" y="54" text-anchor="middle" class="svg-label">A</text>
+     <rect x="455" y="27" width="70" height="36" rx="7" fill="#fff0c7" stroke="#a97736" stroke-width="3"/><path d="M464 45h52" stroke="#a97736" stroke-width="3" stroke-dasharray="6 5"/>
+     <text x="245" y="13" text-anchor="middle" class="svg-tiny">Amperemeter</text>
+     <text x="490" y="90" text-anchor="middle" class="svg-tiny" id="q1RLabel">R = 1,5 Ω</text>
+     <text x="70" y="183" text-anchor="middle" class="svg-tiny" id="q1ULabel">U = 1,5 V</text>
+     <text x="330" y="183" text-anchor="middle" class="svg-label" id="q1IFormula">I = U / R = ?</text>
+    </svg>
+   </div>
+   <div class="big-question">Welcher Wert wird am Amperemeter angezeigt?</div><p class="panel-sub">Ziehe die passende Anzeige auf das Amperemeter – oder tippe sie an.</p>
+   <div class="value-options" id="q1Options"></div>
+   <div class="feedback" id="q1Feedback" aria-live="polite">Tipp: Verwende I = U / R.</div>
+   <div class="table-wrap"><table class="results-table"><thead><tr><th>Runde</th><th>Spannung U</th><th>Widerstand R</th><th>Stromstärke I</th><th></th></tr></thead><tbody id="q1TableBody"></tbody></table></div>
+   <div class="nav-row"><span class="panel-sub" id="q1Mistakes">Fehler: 0</span><button class="btn btn-dark" id="q1Next" disabled>Weiter →</button></div>
+  </div>
+  <aside class="side-stack">
+   <div class="score-box"><div class="num" id="q1Score">0</div><div><strong>Richtige Antworten</strong><p>von bisher 8 Runden</p></div></div>
+   <div class="panel"><h3>Rechenhilfe</h3><div class="quiz-equation"><strong>I = U / R</strong><p>Stromstärke = Spannung geteilt durch Widerstand</p></div><p class="note">Beispiel: 3 V / 1,5 Ω = 2 A. Achte auf die Einheiten.</p></div>
+  </aside>
+ </div>
+ <div class="nav-row"><button class="btn btn-light" data-prev="3">← Zurück zum Lernstoff</button><span></span></div>
+</section>
+
+<!-- URI -->
+<section class="lesson" id="step5">
+ <div class="lesson-head"><div><div class="kicker">Das Ohmsche Gesetz</div><h2>Die drei Größen gehören zusammen</h2><p>Aus den Beobachtungen ergibt sich ein einfacher Zusammenhang: Bei einem ohmschen Widerstand ist die Stromstärke proportional zur Spannung und umgekehrt proportional zum Widerstand.</p></div><span class="step-tag">Zusammenfassung</span></div>
+ <div class="panel">
+  <div class="uri-layout">
+   <div>
+    <div class="uri-triangle">
+     <svg viewBox="0 0 300 260" role="img" aria-label="Interaktives URI-Dreieck. U oben, R und I unten.">
+      <path d="M150 18L282 235H18Z" fill="#fff" stroke="#aebdc0" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M18 127H282" stroke="#aebdc0" stroke-width="4"/>
+      <path d="M150 18V127" stroke="#aebdc0" stroke-width="2" stroke-dasharray="5 6"/>
+      <g class="uri-hit" data-uri="U"><rect x="105" y="48" width="90" height="55" rx="13" fill="#ffd45e"/><text x="150" y="85" text-anchor="middle" font-size="30" font-weight="900" fill="#25364d">U</text></g>
+      <g class="uri-hit" data-uri="R"><rect x="35" y="151" width="95" height="60" rx="13" fill="#8bcfc4"/><text x="82" y="190" text-anchor="middle" font-size="30" font-weight="900" fill="#173c42">R</text></g>
+      <g class="uri-hit" data-uri="I"><rect x="170" y="151" width="95" height="60" rx="13" fill="#91b8e9"/><text x="217" y="190" text-anchor="middle" font-size="30" font-weight="900" fill="#1c385d">I</text></g>
+     </svg>
+    </div>
+    <p class="note">Klicke auf U, R oder I, um die passende Umstellung zu sehen.</p>
+   </div>
+   <div>
+    <div class="callout" style="margin-top:0"><strong style="font-size:1.6rem">U = R · I</strong><p>Das Ohmsche Gesetz</p></div>
+    <div class="uri-info" id="uriInfo" aria-live="polite"><strong>Wähle eine Größe im URI-Dreieck.</strong><p>Das Dreieck hilft dir, die Gleichung nach der gesuchten Größe umzustellen.</p></div>
+    <div class="panel-sub" style="margin-top:15px">Die drei Umstellungen:</div>
+    <div class="reading-row">
+     <div class="reading"><span>Spannung</span><strong>U = R · I</strong></div>
+     <div class="reading"><span>Stromstärke</span><strong>I = U / R</strong></div>
+     <div class="reading"><span>Widerstand</span><strong>R = U / I</strong></div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="grid" style="margin-top:18px">
+  <div class="panel"><h3>Ein Beispiel</h3><p class="panel-sub">An einem Widerstand von 6 Ω liegt eine Spannung von 12 V an.</p><div class="callout"><strong> I = 12 V / 6 Ω = 2 A</strong><p>Die Stromstärke beträgt 2 Ampere.</p></div></div>
+  <div class="panel"><h3>Gültigkeitsbereich</h3><p class="panel-sub">Das Ohmsche Gesetz gilt in dieser Form für ohmsche Leiter, wenn ihre Temperatur und weitere physikalische Bedingungen konstant bleiben.</p><p class="note">Bei Bauteilen wie einer Glühlampe kann sich der Widerstand durch Erwärmung ändern.</p></div>
+ </div>
+ <div class="nav-row"><button class="btn btn-light" data-prev="4">← Zurück</button><button class="btn btn-dark" id="toQuiz2">Zum Stromdiplom – Aufgabe 2 →</button></div>
+</section>
+
+<!-- QUIZ 2 -->
+<section class="lesson" id="step6">
+ <div class="lesson-head"><div><div class="kicker">Stromdiplom · Aufgabe 2</div><h2>Welche Werte passen zusammen?</h2><p>Verbinde jedes Wertepaar aus Spannung und Widerstand mit der passenden Stromstärke. Wähle zuerst links ein Wertepaar und dann rechts den passenden Wert.</p></div><span class="step-tag">8 Kombinationen</span></div>
+ <div class="quiz-wrap">
+  <div class="panel quiz-main">
+   <div class="round-top"><strong>Finde alle acht passenden Werte.</strong><span class="step-tag" id="q2Progress">0 / 8 Paare</span></div>
+   <div class="match-grid">
+    <div class="match-col"><div class="match-label">Spannung und Widerstand</div><div id="leftMatches" class="match-col"></div></div>
+    <div class="match-col"><div class="match-label">Stromstärke</div><div id="rightMatches" class="match-col"></div></div>
+   </div>
+   <div class="feedback" id="q2Feedback" aria-live="polite">Tipp: Berechne für jedes Wertepaar I = U / R.</div>
+   <div class="nav-row"><span class="panel-sub" id="q2Mistakes">Fehler: 0</span><button class="btn btn-dark" id="q2Finish" disabled>Weiter zur Aufgabe 3 →</button></div>
+  </div>
+  <aside class="side-stack">
+   <div class="score-box"><div class="num" id="q2Score">0</div><div><strong>Paare gefunden</strong><p>von insgesamt 8</p></div></div>
+   <div class="panel"><h3>URI-Dreieck</h3><div class="quiz-equation"><strong>I = U / R</strong><p>Teile die Spannung durch den Widerstand.</p></div><p class="note">Du kannst jederzeit zum URI-Dreieck zurückgehen.</p></div>
+  </aside>
+ </div>
+ <div class="nav-row"><button class="btn btn-light" data-prev="5">← Zurück zum Ohmschen Gesetz</button><span></span></div>
+</section>
+
+
+<!-- QUIZ 3: build the circuit -->
+<section class="lesson" id="step7">
+ <div class="lesson-head"><div><div class="kicker">Stromdiplom · Aufgabe 3</div><h2>Baue die Messschaltung!</h2><p>Zwei Lampen sollen leuchten. Miss außerdem die Stromstärke im gesamten Stromkreis und die Spannung an der ersten Lampe. Baue die Schaltung aus den passenden Bauteilen auf.</p></div><span class="step-tag">Konstruktionsaufgabe</span></div>
+ <div class="grid">
+  <div class="panel">
+   <div class="build-instruction"><b>🧩</b><span><strong>Deine Aufgabe:</strong> Baue eine Parallelschaltung mit zwei Lampen. Das Amperemeter soll die Stromstärke im Hauptstromkreis messen, das Voltmeter die Spannung an Lampe 1. Ziehe die Bauteile in die passenden Bereiche oder tippe sie zuerst an und dann auf ein Feld.</span></div>
+   <div class="scene-top"><div><h3>Der Stromkreis</h3><p class="panel-sub">Ordne sechs Bauteile den passenden Stellen zu. Zwei Bauteile bleiben übrig.</p></div><span class="live-tag off" id="buildBadge"><i class="live-dot"></i><span>Noch nicht vollständig</span></span></div>
+   <div class="build-board">
+    <div class="build-circuit" id="buildLoop">
+     <div class="build-zone"><p class="build-zone-title">Energieversorgung</p><button class="build-slot" type="button" data-slot="source" data-accept="battery" data-step="1"><span class="slot-icon">＋</span><span class="slot-title">Spannungsquelle</span><span class="slot-hint">Hauptstromkreis</span></button></div>
+     <div class="build-zone"><p class="build-zone-title">Steuerung</p><button class="build-slot" type="button" data-slot="switch" data-accept="switch" data-step="2"><span class="slot-icon">↗</span><span class="slot-title">Schaltstelle</span><span class="slot-hint">Hauptstromkreis</span></button></div>
+     <div class="build-zone"><p class="build-zone-title">Messstelle im Hauptzweig</p><button class="build-slot" type="button" data-slot="meter" data-accept="ammeter" data-step="3"><span class="slot-icon">?</span><span class="slot-title">Messstelle</span><span class="slot-hint">Gesamter Strom</span></button></div>
+     <div class="build-zone build-branch-zone"><p class="build-zone-title">Verbraucherzweige</p><div class="build-branches">
+      <button class="build-slot" type="button" data-slot="lamp1" data-accept="lamp1" data-step="4"><span class="slot-icon">①</span><span class="slot-title">Verbraucherzweig 1</span><span class="slot-hint">Lampe 1</span></button>
+      <button class="build-slot" type="button" data-slot="lamp2" data-accept="lamp2" data-step="5"><span class="slot-icon">②</span><span class="slot-title">Verbraucherzweig 2</span><span class="slot-hint">Lampe 2</span></button>
+     </div><p class="build-circuit-note">Beide Verbraucher sollen gleichzeitig betrieben werden.</p></div>
+     <div class="build-zone build-measure-zone"><p class="build-zone-title">Messanschluss an Lampe 1</p><button class="build-slot" type="button" data-slot="voltmeter" data-accept="voltmeter" data-step="6"><span class="slot-icon">?</span><span class="slot-title">Messstelle an Lampe 1</span><span class="slot-hint">Messgerät hier einsetzen</span></button><p class="build-circuit-note">Ordne das passende Messgerät zu.</p></div>
+    </div>
+   </div>
+   <div class="scene-top" style="margin-top:19px"><div><h3>Bauteile-Auswahl</h3><p class="panel-sub">Nicht jedes angebotene Bauteil wird benötigt.</p></div><span class="step-tag" id="buildCount">0 / 6</span></div>
+   <div class="component-bank" id="componentBank">
+    <button class="component-card" type="button" draggable="true" data-component="battery"><span class="component-icon">🔋</span><span>Batterie</span><small>Spannungsquelle</small></button>
+    <button class="component-card" type="button" draggable="true" data-component="switch"><span class="component-icon">🔀</span><span>Schalter</span><small>öffnet / schließt</small></button>
+    <button class="component-card" type="button" draggable="true" data-component="ammeter"><span class="component-icon">🅰️</span><span>Amperemeter</span><small>misst die Stromstärke</small></button>
+    <button class="component-card" type="button" draggable="true" data-component="lamp1"><span class="component-icon">💡</span><span>Glühlampe 1</span><small>Verbraucher</small></button>
+    <button class="component-card" type="button" draggable="true" data-component="lamp2"><span class="component-icon">💡</span><span>Glühlampe 2</span><small>Verbraucher</small></button>
+    <button class="component-card" type="button" draggable="true" data-component="voltmeter"><span class="component-icon">Ⓥ</span><span>Voltmeter</span><small>misst Spannung</small></button>
+    <button class="component-card" type="button" draggable="true" data-component="motor"><span class="component-icon">⚙️</span><span>Elektromotor</span><small>weiterer Verbraucher</small></button>
+    <button class="component-card" type="button" draggable="true" data-component="resistor"><span class="component-icon">▱</span><span>Widerstand</span><small>weiteres Bauteil</small></button>
+   </div>
+   <div class="feedback" id="buildFeedback" aria-live="polite">Wähle ein Bauteil und platziere es im passenden Feld.</div>
+   <div class="build-actions"><span class="panel-sub" id="buildErrors">Fehler: 0</span><button class="btn btn-light" id="buildReset">Zurücksetzen</button></div>
+   <div class="nav-row"><button class="btn btn-light" data-prev="6">← Zurück zu Aufgabe 2</button><button class="btn btn-dark" id="buildFinish" disabled>Aufgabe abschließen →</button></div>
+  </div>
+  <aside class="side-stack">
+   <div class="score-box"><div class="num" id="buildScore">0</div><div><strong>Bauteile richtig platziert</strong><p>von insgesamt vier</p></div></div>
+   <div class="panel story-card"><div class="story-icon">🧠</div><h3>Denke an die Messgeräte!</h3><p>Das Amperemeter misst die Stromstärke im gesamten Stromkreis. Das Voltmeter misst die Spannung an Lampe 1.</p><p>Überlege, an welcher Stelle der Strom durch das Messgerät fließen muss – und wo die Spannung abgegriffen wird.</p></div>
+   <div class="panel"><h3>Deine Schaltung soll …</h3><ul class="fact-list"><li>zwei parallel geschaltete Lampen enthalten.</li><li>mit einem Schalter gemeinsam ein- und ausschaltbar sein.</li><li>die Stromstärke im Hauptstromkreis messen.</li><li>die Spannung an Lampe 1 messen.</li></ul></div>
+  </aside>
+ </div>
+</section>
+
+<!-- CERTIFICATE -->
+<section class="lesson" id="certificateLesson">
+ <div class="lesson-head"><div><div class="kicker">Geschafft!</div><h2 id="certHeading">Deine Auswertung</h2><p id="certIntro">Du hast alle drei Aufgaben abgeschlossen.</p></div><span class="step-tag">Abschluss</span></div>
+ <div class="grid">
+  <div class="panel">
+   <div id="certificate" class="certificate">
+    <div class="cert-kicker">Urkunde · Physik</div>
+    <h2>Stromdiplom</h2>
+    <p>Hiermit wird bestätigt, dass</p>
+    <div class="cert-name" id="certNameDisplay">Dein Name</div>
+    <p>das Lernabenteuer<br><strong>„Was bedeuten Spannung, Stromstärke und Widerstand?“</strong><br>erfolgreich gemeistert hat.</p>
+    <div class="cert-seal">⚡</div>
+    <p id="certStats">3 Aufgaben · 22 Teilaufgaben</p>
+    <p id="certDate"></p>
+   </div>
+   <div class="control-box no-print" style="margin-top:15px">
+    <label class="control-label" for="studentName">Dein Name</label><input id="studentName" type="text" maxlength="48" placeholder="Vor- und Nachname" style="width:100%;border:1px solid #dcd8ce;border-radius:10px;padding:11px;margin-top:8px">
+    <div class="nav-row"><button class="btn btn-light" id="nameUpdate">Name übernehmen</button><button class="btn btn-yellow" id="printCert">Diplom drucken / PDF</button></div>
+   </div>
+  </div>
+  <aside class="side-stack">
+   <div class="score-box"><div class="num" id="finalScore">–</div><div><strong>Dein Ergebnis</strong><p id="finalMessage">Du hast es geschafft!</p></div></div>
+   <div class="panel"><h3>Deine Auswertung</h3><ul class="fact-list" id="finalDetails"></ul><p class="note" id="certEligibility"></p></div>
+  </aside>
+ </div>
+ <div class="nav-row"><button class="btn btn-light" id="restartAll">↻ Lernspiel neu starten</button><span></span></div>
+</section>
+<footer class="footer">Stromdiplom · Interaktives Lernspiel zum Ohmschen Gesetz · Läuft vollständig lokal im Browser.</footer>
+</main>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=(n,d=1)=>Number(n).toFixed(d).replace('.',',');
+const steps=['step0','step1','step2','step3','step4','step5','step6','step7','certificateLesson'];
+let currentStep=-1;
+function showStep(n){
+ $('welcome').classList.toggle('hidden',n!==-1);
+ steps.forEach((id,i)=>$(id).classList.toggle('active',i===n));
+ $('progressWrap').style.display=n>=0&&n<8?'block':'none';
+ currentStep=n;
+ if(n>=0&&n<8){$('progressName').textContent=['Stromkreis bauen','I · Spannung','II · Stromstärke','III · Widerstand','Stromdiplom · Aufgabe 1','Das Ohmsche Gesetz','Stromdiplom · Aufgabe 2','Stromdiplom · Aufgabe 3'][n];$('progressStep').textContent=(n+1)+' / 8';$('progressFill').style.width=((n+1)/8*100)+'%';}
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+$('startBtn').addEventListener('click',()=>showStep(0));
+document.querySelectorAll('[data-prev]').forEach(b=>b.addEventListener('click',()=>showStep(Number(b.dataset.prev))));
+document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>showStep(-1)));
+
+// Assembly stage
+let assemblyCells=0,assemblyClosed=false;
+function updateAssembly(){
+ const u=assemblyCells*1.5,active=assemblyClosed&&assemblyCells>0;
+ $('cellOutput').textContent=assemblyCells+' Zellen';for(let i=1;i<=3;i++){$('assemblyCell'+i).style.opacity=i<=assemblyCells?1:.14;}$('voltageText').textContent=fmt(u)+' V';$('assemblyValue').textContent=fmt(u)+' V';
+ $('switchBtn').setAttribute('aria-pressed',String(assemblyClosed));$('switchText').textContent=assemblyClosed?'geschlossen':'offen';
+ $('switchBtn').setAttribute('aria-label',assemblyClosed?'Schalter öffnen':'Schalter schließen');
+ $('switchBlade').setAttribute('d',assemblyClosed?'M245 65L293 65':'M245 65L280 37');
+ $('lampGlow').style.opacity=active?String(Math.min(.85,.18+u/7)):'0.08';$('lampBulb').style.fill=active?'#ffe37b':'#fff1b1';
+ $('flowDots').classList.toggle('hidden',!active);$('flowDots').style.display=active?'':'none';
+ $('circuitBadge').classList.toggle('off',!active);$('circuitBadge').lastElementChild.textContent=active?'Stromkreis geschlossen':'Unterbrochen';
+ $('assemblyFeedback').textContent=assemblyCells===0?'Setze mindestens eine Zelle ein.':!assemblyClosed?'Die Batterie ist eingesetzt. Schließe jetzt den Schalter.':`Der Stromkreis ist geschlossen. Die Lampe leuchtet bei ${fmt(u)} V.`;
+ $('toVoltage').disabled=!active;
+}
+$('addCell').addEventListener('click',()=>{assemblyCells=Math.min(3,assemblyCells+1);updateAssembly()});
+$('removeCell').addEventListener('click',()=>{assemblyCells=Math.max(0,assemblyCells-1);updateAssembly()});
+$('switchBtn').addEventListener('click',()=>{assemblyClosed=!assemblyClosed;updateAssembly()});
+updateAssembly();
+$('toVoltage').addEventListener('click',()=>showStep(1));
+
+// Voltage section
+let seriesCells=0;
+function updateSeries(){
+ const u=seriesCells*1.5;
+ $('seriesCount').textContent=seriesCells+' / 3';$('seriesVoltage').textContent=fmt(u)+' V';$('voltMeter').textContent=fmt(u);$('voltSceneValue').textContent=fmt(u)+' V';
+ for(let i=1;i<=3;i++){$('seriesCell'+i).style.opacity=i<=seriesCells?1:.14;}
+ $('voltEquation').textContent=seriesCells?`U ges = ${seriesCells} × 1,5 V = ${fmt(u)} V`:'U ges = 0 V';
+ $('voltExplanation').textContent=seriesCells===0?'Füge Zellen hinzu und beobachte, wie die Spannung wächst.':seriesCells===1?'Eine Zelle liefert 1,5 V.':seriesCells===2?'Zwei gleich gepolte Zellen in Reihe liefern zusammen 3,0 V.':'Drei gleich gepolte Zellen in Reihe liefern zusammen 4,5 V.';$('voltLamp').style.fill=`hsl(47 100% ${Math.max(58,90-u*3)}%)`;
+ $('toCurrent').disabled=seriesCells!==3;
+}
+$('seriesAdd').addEventListener('click',()=>{seriesCells=Math.min(3,seriesCells+1);updateSeries()});
+$('seriesRemove').addEventListener('click',()=>{seriesCells=Math.max(0,seriesCells-1);updateSeries()});
+updateSeries();
+$('toCurrent').addEventListener('click',()=>showStep(2));
+
+// Current section
+function updateCurrent(){
+ const u=Number($('currentU').value),r=1.5,i=u/r;
+ $('currentUOut').textContent=fmt(u)+' V';$('currentURead').textContent=fmt(u);$('currentIRead').textContent=fmt(i,2);$('currentBattery').textContent=fmt(u)+' V';
+ $('ampNeedle').style.transform=`rotate(${Math.min(55,i*11)-28}deg)`;
+ $('currentLamp').style.fill=`hsl(47 100% ${Math.max(58,88-i*5)}%)`;
+ $('currentRelation').textContent=u===1.5?'Bei 1,5 V fließt 1,0 A.':`${fmt(u/1.5,0)}-fache Spannung → ${fmt(i,0)}-fache Stromstärke`;
+ $('currentExplanation').textContent=`I = U / R = ${fmt(u)} V / 1,5 Ω = ${fmt(i,2)} A. Der Widerstand bleibt konstant.`;
+}
+$('currentU').addEventListener('input',updateCurrent);updateCurrent();
+$('toResistance').addEventListener('click',()=>showStep(3));
+
+// Resistance section
+let twoLamps=false;
+function updateResistance(){
+ const r=twoLamps?3:1.5,i=4.5/r;
+ $('secondLampBtn').setAttribute('aria-pressed',String(twoLamps));$('secondLampBtn').setAttribute('aria-label',twoLamps?'Zweite Lampe entfernen':'Zweite Lampe einbauen');
+ $('lampCount').textContent=twoLamps?'2 Lampen':'1 Lampe';$('resLampTwo').classList.toggle('hidden',!twoLamps);$('lampTwoLabel').classList.toggle('hidden',!twoLamps);
+ $('resTotal').textContent=fmt(r);$('resCurrent').textContent=fmt(i,2);
+ $('resLampOneBulb').style.fill=`hsl(47 100% ${Math.max(58,90-i*6)}%)`;$('resLampTwoBulb').style.fill=`hsl(47 100% ${Math.max(58,90-i*6)}%)`;$('resRelation').textContent=`R ges = ${fmt(r)} Ω · I = ${fmt(i,2)} A`;
+ $('resExplanation').textContent=twoLamps?'Zwei gleiche Widerstände in Reihe: 1,5 Ω + 1,5 Ω = 3,0 Ω. Bei 4,5 V halbiert sich die Stromstärke auf 1,5 A.':'Eine Lampe hat 1,5 Ω. Bei 4,5 V ergibt sich im Modell I = 4,5 V / 1,5 Ω = 3,0 A.';
+}
+$('secondLampBtn').addEventListener('click',()=>{twoLamps=!twoLamps;updateResistance()});updateResistance();
+$('toQuiz1').addEventListener('click',()=>{startQuiz1();showStep(4)});
+
+// Quiz 1
+const q1Data=[
+ {u:1.5,r:1.5},{u:3,r:1.5},{u:4.5,r:1.5},{u:6,r:3},
+ {u:3,r:3},{u:4.5,r:3},{u:6,r:1.5},{u:6,r:4.5}
+];
+let q1Index=0,q1Correct=0,q1Errors=0,q1Answered=false,q1Order=[],q1Outcomes=[],q1Answers=[];let draggedQ1=null;
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function startQuiz1(){q1Index=0;q1Correct=0;q1Errors=0;q1Answered=false;q1Order=shuffle(q1Data);q1Outcomes=[];q1Answers=[];renderQ1()}
+function renderQ1(){
+ const d=q1Order[q1Index],ans=d.u/d.r;
+ $('q1Round').textContent=`Runde ${q1Index+1} von 8`;$('q1Progress').textContent=`${q1Index} / 8 gelöst`;
+ $('q1Dots').replaceChildren();for(let i=0;i<8;i++){const dot=document.createElement('span');dot.className='round-dot'+(q1Outcomes[i]===true?' done':q1Outcomes[i]===false?' miss':'');$('q1Dots').append(dot)}
+ $('q1Score').textContent=q1Correct;$('q1Mistakes').textContent='Fehler: '+q1Errors;
+ $('q1ULabel').textContent='U = '+fmt(d.u)+' V';$('q1RLabel').textContent='R = '+fmt(d.r)+' Ω';$('q1IFormula').textContent='I = '+fmt(d.u)+' / '+fmt(d.r)+' = ?';
+ let opts=new Set([ans,ans+0.5,Math.max(.5,ans-.5),ans*2,ans/2]);opts=[...opts].filter(x=>x>0&&x<10).slice(0,3);
+ while(opts.length<3)opts.push(ans+opts.length+.75);
+ opts=shuffle(opts);$('q1Options').replaceChildren();
+ opts.forEach(v=>{const b=document.createElement('button');b.className='value-option';b.textContent=fmt(v,2)+' A';b.draggable=true;b.addEventListener('click',()=>answerQ1(v,b));b.addEventListener('dragstart',e=>{draggedQ1=v;e.dataTransfer.setData('text/plain',String(v));});$('q1Options').append(b)});
+ $('q1Feedback').className='feedback';$('q1Feedback').textContent='Tipp: Verwende I = U / R.';$('q1Next').disabled=true;$('q1Next').textContent=q1Index===7?'Auswertung':'Weiter →';q1Answered=false;renderQ1Table();
+}
+function renderQ1Table(){
+ $('q1TableBody').replaceChildren();
+ q1Order.forEach((d,i)=>{const tr=document.createElement('tr');const a=q1Answers[i];const cells=[String(i+1),a?fmt(d.u)+' V':'—',a?fmt(d.r)+' Ω':'—',a?fmt(a.correct,2)+' A':'—',a?(a.good?'✓':'✕'):''];cells.forEach((value,j)=>{const td=document.createElement('td');td.textContent=value;if(j===4&&a)td.className=a.good?'result-ok':'result-no';tr.append(td)});$('q1TableBody').append(tr)});
+}
+function answerQ1(v,button){
+ if(q1Answered)return;q1Answered=true;const d=q1Order[q1Index],ans=d.u/d.r,good=Math.abs(v-ans)<.001;q1Outcomes[q1Index]=good;q1Answers[q1Index]={selected:v,correct:ans,good};
+ [...$('q1Options').children].forEach(b=>{b.disabled=true;if(Math.abs(parseFloat(b.textContent.replace(',','.'))-ans)<.001)b.classList.add('selected')});
+ if(good){q1Correct++;$('q1Feedback').className='feedback good';$('q1Feedback').textContent=`Richtig! I = ${fmt(d.u)} V / ${fmt(d.r)} Ω = ${fmt(ans,2)} A.`}
+ else{q1Errors++;$('q1Feedback').className='feedback bad';$('q1Feedback').textContent=`Noch nicht. Richtig ist ${fmt(ans,2)} A, denn I = U / R = ${fmt(d.u)} / ${fmt(d.r)}.`}
+ $('q1Score').textContent=q1Correct;$('q1Mistakes').textContent='Fehler: '+q1Errors;$('q1Progress').textContent=`${q1Index+1} / 8 gelöst`;renderQ1Table();
+ $('q1Dots').children[q1Index].classList.add(good?'done':'miss');$('q1Next').disabled=false;
+}
+const q1Drop=$('q1MeterDrop');q1Drop.classList.add('drop-meter');q1Drop.addEventListener('dragover',e=>{e.preventDefault();q1Drop.style.stroke='#55b9ad'});q1Drop.addEventListener('dragleave',()=>{q1Drop.style.stroke=''});q1Drop.addEventListener('drop',e=>{e.preventDefault();q1Drop.style.stroke='';const v=Number(e.dataTransfer.getData('text/plain'));if(Number.isFinite(v))answerQ1(v,null)});
+$('q1Next').addEventListener('click',()=>{if(!q1Answered)return;if(q1Index<7){q1Index++;renderQ1()}else{ $('q1Feedback').className='feedback good';$('q1Feedback').textContent=`Aufgabe 1 abgeschlossen: ${q1Correct} von 8 richtig, ${q1Errors} Fehler.`;$('q1Next').textContent='Weiter zum Ohmschen Gesetz';showStep(5);}});
+$('toQuiz2').addEventListener('click',()=>{startQuiz2();showStep(6)});
+
+// URI triangle
+const uriDetails={
+ U:['Gesuchte Spannung','U = R · I','Multipliziere den Widerstand mit der Stromstärke. Beispiel: 6 Ω · 2 A = 12 V.'],
+ I:['Gesuchte Stromstärke','I = U / R','Teile die Spannung durch den Widerstand. Beispiel: 12 V / 6 Ω = 2 A.'],
+ R:['Gesuchter Widerstand','R = U / I','Teile die Spannung durch die Stromstärke. Beispiel: 12 V / 2 A = 6 Ω.']
+};
+document.querySelectorAll('[data-uri]').forEach(g=>g.addEventListener('click',()=>{const d=uriDetails[g.dataset.uri];$('uriInfo').innerHTML=`<strong>${d[0]}: ${d[1]}</strong><p>${d[2]}</p>`}));
+
+// Quiz 2 matching
+const q2Pairs=[
+ {id:0,u:1.5,r:1.5,i:1},{id:1,u:3,r:1.5,i:2},{id:2,u:4.5,r:1.5,i:3},{id:3,u:6,r:1.5,i:4},
+ {id:4,u:1.5,r:3,i:0.5},{id:5,u:3,r:4.5,i:0.6666666667},{id:6,u:4.5,r:6,i:0.75},{id:7,u:6,r:4.5,i:1.3333333333}
+];
+let q2Selected=null,q2Matched=new Set(),q2Errors=0,q2Attempts=0,q2LeftOrder=[],q2RightOrder=[];
+function startQuiz2(){
+ q2Selected=null;q2Matched=new Set();q2Errors=0;q2Attempts=0;
+ q2LeftOrder=shuffle(q2Pairs);q2RightOrder=shuffle(q2Pairs);
+ renderQ2();
+}
+function renderQ2(){
+ $('leftMatches').replaceChildren();$('rightMatches').replaceChildren();
+ q2LeftOrder.forEach(p=>{const b=document.createElement('button');b.className='match-item';b.textContent=`U = ${fmt(p.u)} V  ·  R = ${fmt(p.r)} Ω`;b.dataset.id=p.id;b.addEventListener('click',()=>selectQ2(p.id,b));$('leftMatches').append(b)});
+ q2RightOrder.forEach(p=>{const b=document.createElement('button');b.className='match-item';b.textContent=`I = ${fmt(p.i, p.i%1?2:1)} A`;b.dataset.id=p.id;b.addEventListener('click',()=>selectQ2Right(p.id,b));$('rightMatches').append(b)});
+ updateQ2();
+}
+function selectQ2(id,b){
+ if(q2Matched.has(id))return;q2Selected=id;
+ document.querySelectorAll('#leftMatches .match-item').forEach(x=>x.classList.toggle('selected',Number(x.dataset.id)===id));
+ $('q2Feedback').className='feedback';$('q2Feedback').textContent='Jetzt rechts die passende Stromstärke auswählen.';
+}
+function selectQ2Right(id,b){
+ if(q2Selected===null||q2Matched.has(id))return;
+ q2Attempts++;
+ if(id===q2Selected){
+  q2Matched.add(id);$('q2Feedback').className='feedback good';$('q2Feedback').textContent='Richtig verbunden! Die Werte erfüllen I = U / R.';
+  document.querySelectorAll('#leftMatches .match-item,#rightMatches .match-item').forEach(x=>{if(Number(x.dataset.id)===id){x.classList.remove('selected');x.classList.add('matched');x.disabled=true}});
+ }else{
+  q2Errors++;$('q2Feedback').className='feedback bad';$('q2Feedback').textContent='Das passt noch nicht. Berechne I = U / R und versuche es erneut.';
+  b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),650);
+ }
+ q2Selected=null;document.querySelectorAll('#leftMatches .match-item').forEach(x=>x.classList.remove('selected'));updateQ2();
+}
+function updateQ2(){
+ $('q2Progress').textContent=q2Matched.size+' / 8 Paare';$('q2Score').textContent=q2Matched.size;$('q2Mistakes').textContent='Fehler: '+q2Errors;$('q2Finish').disabled=q2Matched.size!==8;
+}
+$('q2Finish').addEventListener('click',()=>{startBuildTask();showStep(7)});
+
+// Quiz 3: drag-and-drop circuit construction
+const buildNames={
+ battery:{name:'Batterie',icon:'🔋'},switch:{name:'Schalter',icon:'🔀'},
+ ammeter:{name:'Amperemeter',icon:'🅰️'},lamp1:{name:'Glühlampe 1',icon:'💡'},
+ lamp2:{name:'Glühlampe 2',icon:'💡'},voltmeter:{name:'Voltmeter',icon:'Ⓥ'},
+ motor:{name:'Elektromotor',icon:'⚙️'},resistor:{name:'Widerstand',icon:'▱'}
+};
+let buildPlaced={},buildErrors=0,buildSelected=null,buildFinished=false,buildTotalMoves=0;
+function startBuildTask(){
+ buildPlaced={};buildErrors=0;buildSelected=null;buildFinished=false;buildTotalMoves=0;
+ document.querySelectorAll('.build-slot').forEach(slot=>{
+  slot.classList.remove('filled','wrong','over');
+  const defaults={source:['＋','Spannungsquelle','Hauptstromkreis'],switch:['↗','Schaltstelle','Hauptstromkreis'],meter:['?','Messstelle im Hauptzweig','Messgerät hier einsetzen'],lamp1:['①','Verbraucherzweig 1','Lampe 1'],lamp2:['②','Verbraucherzweig 2','Lampe 2'],voltmeter:['?','Messanschluss an Lampe 1','Messgerät hier einsetzen']};
+  const d=defaults[slot.dataset.slot];
+  slot.innerHTML=`<span class="slot-icon">${d[0]}</span><span class="slot-title">${d[1]}</span><span class="slot-hint">${d[2]}</span>`;
+ });
+ document.querySelectorAll('.component-card').forEach(card=>{card.classList.remove('used','selected');card.disabled=false});
+ updateBuildTask();
+}
+function updateBuildTask(){
+ const count=Object.keys(buildPlaced).length;
+ $('buildCount').textContent=count+' / 6';$('buildScore').textContent=count;$('buildErrors').textContent='Fehler: '+buildErrors;
+ $('buildFinish').disabled=count!==6;
+ $('buildBadge').classList.toggle('off',count!==6);
+ $('buildBadge').lastElementChild.textContent=count===6?'Messschaltung vollständig':'Noch nicht vollständig';
+}
+function placeBuildComponent(component,slot){
+ if(buildFinished||!component||!slot||buildPlaced[slot.dataset.slot])return;
+ buildTotalMoves++;
+ const expected=slot.dataset.accept;
+ if(component!==expected){
+  buildErrors++;$('buildErrors').textContent='Fehler: '+buildErrors;
+  slot.classList.remove('wrong');void slot.offsetWidth;slot.classList.add('wrong');
+  const hints={
+   voltmeter:'Das Voltmeter misst die Spannung. Es wird parallel zum Bauteil angeschlossen – hier ist aber die Messstelle für die Stromstärke im Hauptstromkreis.',
+   ammeter:'Das Amperemeter misst die Stromstärke. Es gehört in den Hauptstromkreis, nicht parallel zu einer Lampe.',
+   motor:'Ein Motor ist ein möglicher Verbraucher, wird für diese Messschaltung aber nicht benötigt.',
+   resistor:'Ein zusätzlicher Widerstand wird für die beschriebene Schaltung nicht benötigt.',
+   lamp1:'Hier wird kein weiterer Verbraucher eingesetzt. Prüfe, welche Aufgabe diese Stelle im Stromkreis hat.',
+   lamp2:'Hier wird kein weiterer Verbraucher eingesetzt. Prüfe, welche Aufgabe diese Stelle im Stromkreis hat.'
+  };
+  $('buildFeedback').className='feedback bad';
+  $('buildFeedback').textContent=hints[component]||'Das Bauteil passt nicht an diese Stelle. Überlege, welche Funktion hier gebraucht wird.';
+  setTimeout(()=>slot.classList.remove('wrong'),500);
+  return;
+ }
+ buildPlaced[slot.dataset.slot]=component;
+ const meta=buildNames[component];
+ slot.classList.add('filled');
+ slot.innerHTML=`<span class="placed-icon">${meta.icon}</span><span class="slot-title">${meta.name}</span><span class="slot-hint">Richtig platziert ✓</span>`;
+ const card=document.querySelector(`.component-card[data-component="${component}"]`);
+ if(card){card.classList.add('used');card.classList.remove('selected');card.disabled=true}
+ buildSelected=null;
+ document.querySelectorAll('.component-card').forEach(c=>c.classList.remove('selected'));
+ $('buildFeedback').className='feedback good';
+ $('buildFeedback').textContent=Object.keys(buildPlaced).length===6
+  ?'Ausgezeichnet! Die beiden Lampen sind parallel angeordnet. Strom- und Spannungsmessgerät haben unterschiedliche Aufgaben und sind richtig eingesetzt.'
+  :'Richtig! Dieses Bauteil sitzt an der passenden Stelle. Baue die Messschaltung weiter auf.';
+ updateBuildTask();
+}
+function chooseBuildCard(card){
+ if(card.disabled||buildFinished)return;
+ if(buildSelected===card.dataset.component){buildSelected=null;card.classList.remove('selected')}
+ else{buildSelected=card.dataset.component;document.querySelectorAll('.component-card').forEach(c=>c.classList.toggle('selected',c===card));$('buildFeedback').className='feedback';$('buildFeedback').textContent=`${buildNames[buildSelected].name} ausgewählt. Tippe jetzt auf die passende Stelle – oder ziehe das Bauteil dorthin.`}
+}
+document.querySelectorAll('.component-card').forEach(card=>{
+ card.addEventListener('click',()=>chooseBuildCard(card));
+ card.addEventListener('dragstart',e=>{if(card.disabled){e.preventDefault();return}buildSelected=card.dataset.component;e.dataTransfer.setData('text/plain',card.dataset.component);e.dataTransfer.effectAllowed='move'});
+});
+document.querySelectorAll('.build-slot').forEach(slot=>{
+ slot.addEventListener('dragover',e=>{e.preventDefault();if(!buildPlaced[slot.dataset.slot])slot.classList.add('over')});
+ slot.addEventListener('dragleave',()=>slot.classList.remove('over'));
+ slot.addEventListener('drop',e=>{e.preventDefault();slot.classList.remove('over');const component=e.dataTransfer.getData('text/plain')||buildSelected;placeBuildComponent(component,slot)});
+ slot.addEventListener('click',()=>{if(buildSelected)placeBuildComponent(buildSelected,slot)});
+});
+$('buildReset').addEventListener('click',startBuildTask);
+$('buildFinish').addEventListener('click',()=>finishGame());
+
+// Diploma / finish
+function finishGame(){
+ buildFinished=true;
+ const totalErrors=q1Errors+q2Errors+buildErrors,eligible=totalErrors<4;
+ const correctTotal=q1Correct+q2Matched.size+Object.keys(buildPlaced).length;
+ $('certHeading').textContent=eligible?'Du hast dein Stromdiplom verdient!':'Deine Auswertung';
+ $('certIntro').textContent=eligible?'Prima! Du hast alle drei Aufgaben mit weniger als vier Fehlern gelöst.':'Du hast alle Aufgaben bearbeitet. Übe die Zusammenhänge noch einmal und versuche es erneut.';
+ $('finalScore').textContent=correctTotal+'/22';$('finalMessage').textContent=eligible?'Stromdiplom erreicht!':'Noch nicht ganz – du kannst es erneut versuchen.';
+ $('finalDetails').innerHTML=`<li>Aufgabe 1: ${q1Correct} von 8 richtig</li><li>Aufgabe 2: ${q2Matched.size} von 8 Zuordnungen</li><li>Aufgabe 3: ${Object.keys(buildPlaced).length} von 6 Bauteilen richtig</li><li>Fehler insgesamt: ${totalErrors}</li><li>Richtige Lösungen: ${correctTotal} von 22</li>`;
+ $('certEligibility').textContent=eligible?'Bedingung erfüllt: weniger als 4 Fehler.':'Für das Stromdiplom sind weniger als 4 Fehler erforderlich.';
+ $('certStats').textContent=`${q1Correct}/8 Messwerte · ${q2Matched.size}/8 Zuordnungen · ${Object.keys(buildPlaced).length}/6 Bauteile`;
+ $('certDate').textContent=new Intl.DateTimeFormat('de-DE',{dateStyle:'long'}).format(new Date());
+ $('certificate').classList.toggle('hidden',!eligible);
+ if(!eligible){$('certNameDisplay').textContent='';}
+ showStep(8);
+}
+$('nameUpdate').addEventListener('click',()=>{$('certNameDisplay').textContent=$('studentName').value.trim()||'Dein Name'});
+$('studentName').addEventListener('input',()=>{$('certNameDisplay').textContent=$('studentName').value.trim()||'Dein Name'});
+$('printCert').addEventListener('click',()=>{if($('certificate').classList.contains('hidden')){alert('Das Stromdiplom wird nach weniger als vier Fehlern freigeschaltet.');return}window.print()});
+$('restartAll').addEventListener('click',()=>{
+ assemblyCells=0;assemblyClosed=false;seriesCells=0;twoLamps=false;
+ updateAssembly();updateSeries();updateResistance();$('currentU').value='1.5';updateCurrent();startBuildTask();
+ $('studentName').value='';$('certNameDisplay').textContent='Dein Name';showStep(-1);
+});
+</script>
+</body>
+</html>
